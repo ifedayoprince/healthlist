@@ -12,6 +12,7 @@ import { AllowMCPAccess } from "../../common/decorators/allow-mpc-access.decorat
 import env from "../../common/env.js";
 import { DoctorOnly } from "../../common/decorators/doctor-only.decorator.js";
 import { AllowAnonymous } from "../../common/decorators/allow-anonymous.decorator.js";
+import { BrandOnly } from "../../common/decorators/brand-only.decorator.js";
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -53,10 +54,15 @@ export class AuthGuard implements CanActivate {
         )
             throw new UnauthorizedException(`Invalid or expired session token`)
 
-        const isDoctorOnly = this.reflector.getAllAndOverride(DoctorOnly, [context.getHandler(), context.getClass()]);
         const user = await this.getUser(session.userId);
+        const isDoctorOnly = this.reflector.getAllAndOverride(DoctorOnly, [context.getHandler(), context.getClass()]);
         if (isDoctorOnly && user.role != "DOCTOR") {
             throw new UnauthorizedException(`Only authorized doctors can access this endpoint.`);
+        }
+
+        const isBrandOnly = this.reflector.getAllAndOverride(BrandOnly, [context.getHandler(), context.getClass()]);
+        if (isBrandOnly && user.role != "BRAND") {
+            throw new UnauthorizedException(`Only authorized brands can access this endpoint.`);
         }
 
         // Refresh once the token has not reached its max lifespan

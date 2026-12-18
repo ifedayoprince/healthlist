@@ -60,12 +60,33 @@ export const relations = defineRelations(schema, (r)=>({
         })
     },
     listings: {
+        brand: r.one.users({
+            from: r.listings.brandId,
+            to: r.users.id
+        }),
         documents: r.many.listingDocuments()
     },
     listingDocuments: {
         listing: r.one.listings({
             from: r.listingDocuments.listingId,
             to: r.listings.id
+        }),
+        agentRun: r.one.researchRun({
+            from: r.listingDocuments.researchRunId,
+            to: r.researchRun.id
+        })
+    },
+    researchRun: {
+        listing: r.one.listingDocuments({
+            from: r.researchRun.documentId,
+            to: r.listingDocuments.id
+        }),
+        results: r.many.researchResults()
+    },
+    researchResults: {
+        run: r.one.researchRun({
+            from: r.researchResults.researchRunId,
+            to: r.researchRun.id
         })
     }
 }))
